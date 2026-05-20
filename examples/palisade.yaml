@@ -1,6 +1,6 @@
 # Palisade project configuration.
 # Drop this at the root of your repo as `palisade.yaml`.
-# See https://github.com/pklooster/palisade/blob/main/docs/architecture.md
+# See https://github.com/pklooster/palisade/blob/master/docs/architecture.md
 #
 # Precedence: CLI flags > env vars > this file > ~/.palisade/config.yaml > defaults.
 

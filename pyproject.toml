@@ -77,7 +77,7 @@ webhook      = "palisade.notifiers.webhook:WebhookNotifier"
 
 [project.urls]
 Homepage      = "https://github.com/pklooster/palisade"
-Documentation = "https://github.com/pklooster/palisade/tree/main/docs"
+Documentation = "https://github.com/pklooster/palisade/tree/master/docs"
 Issues        = "https://github.com/pklooster/palisade/issues"
 Source        = "https://github.com/pklooster/palisade"
 

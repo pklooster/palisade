@@ -1,15 +1,15 @@
-# Example GitHub Actions workflow: scan every PR and push to main.
+# Example GitHub Actions workflow: scan every PR and push to master.
 # Copy to .github/workflows/security.yml in your repo.
 
 name: Security scan
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
+    branches: [master]
   schedule:
-    # Re-scan main weekly to catch newly disclosed CVEs in pinned deps.
+    # Re-scan master weekly to catch newly disclosed CVEs in pinned deps.
     - cron: "17 7 * * 1"
 
 permissions:
