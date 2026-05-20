@@ -2,9 +2,9 @@
 
 > Open-source supply-chain & container security scanner for source code, npm dependencies, Docker images, GitHub repos, and CI/CD pipelines.
 
-[![CI](https://github.com/pklooster/palisade/actions/workflows/ci.yml/badge.svg)](https://github.com/pklooster/palisade/actions/workflows/ci.yml)
+[![CI](https://github.com/pklooster/palisade/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/pklooster/palisade/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![PyPI](https://img.shields.io/pypi/v/palisade.svg)](https://pypi.org/project/palisade/)
+[![PyPI](https://img.shields.io/pypi/v/palisade-scanner.svg)](https://pypi.org/project/palisade-scanner/)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org)
 
 Palisade is a lightweight, plugin-based scanner that helps developers detect compromised dependencies, vulnerable Docker images, leaked secrets, misconfigured GitHub Actions, and newly disclosed CVEs — early, locally, and without sending your code to a third party.
@@ -35,8 +35,11 @@ Offline-capable after `palisade update-intel`. No telemetry. No phone-home.
 ### Install
 
 ```bash
-pip install palisade
-# or, from source:
+pip install palisade-scanner
+# (the CLI command is `palisade` — the PyPI name is `palisade-scanner`
+# because `palisade` was already taken on PyPI by an unrelated project)
+
+# Or, from source:
 git clone https://github.com/pklooster/palisade
 cd palisade && pip install -e ".[dev]"
 ```

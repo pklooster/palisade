@@ -25,15 +25,15 @@ class GHSAFeed:
         result = RefreshResult(feed=self.name)
         timeout = ctx.get("timeout", 30)
         state = cache.feed_state(self.name)
-        params: dict[str, Any] = {"per_page": 100}
+        params: dict[str, Any] | None = {"per_page": 100}
         if state["last_modified"]:
             params["modified"] = f">{state['last_modified']}"
-        url = "https://api.github.com/advisories"
+        url: str | None = "https://api.github.com/advisories"
         last_modified_seen: str | None = None
         try:
             with httpx.Client(timeout=timeout, headers=_headers()) as client:
                 while url:
-                    r = client.get(url, params=params if "modified" not in url else None)
+                    r = client.get(url, params=params if params else None)
                     r.raise_for_status()
                     result.bytes_downloaded += len(r.content)
                     for record in r.json():

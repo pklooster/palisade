@@ -16,6 +16,14 @@ JavaScript projects, secrets, Dockerfiles, and remote GitHub repos.
 - ✅ GitHub Action with SARIF upload.
 - ✅ Tests + CI + Docker image.
 
+## v0.1.x — bug-fix series
+
+- Full `mypy --strict` compliance (v0.1 ships with practical typing only).
+- Per-advisory commit → batched commits in the intel cache (the OSV npm sync
+  is currently slow because of one transaction per advisory).
+- Expand `POPULAR_NPM` typosquat reference list from ~80 names to the actual
+  npm top-1k to reduce false positives.
+
 ## v0.2 — supply-chain depth
 
 - PyPI ecosystem scanner (parse `requirements.txt`, `pyproject.toml`, `poetry.lock`, `Pipfile.lock`).
