@@ -1,0 +1,48 @@
+# Heuristics for suspicious npm packages / package.json / lockfile changes.
+# These are intentionally noisy; combine with `--severity-threshold high` in CI
+# to avoid false-positive fatigue.
+
+- id: npm.postinstall-script
+  severity: medium
+  description: Package declares a postinstall, install, or preinstall script
+  remediation: Review the script. Use `--ignore-scripts` in CI if you don't trust the dependency tree. Pin transitive deps via `npm ci` + lockfile integrity hashes.
+  references:
+    - https://docs.npmjs.com/cli/v10/using-npm/scripts
+
+- id: npm.preinstall-fetches-remote
+  severity: high
+  description: Preinstall/postinstall script fetches a remote URL (curl, wget, node http)
+  remediation: This is a common malware pattern. Vendor the dep, audit it, or remove it.
+  pattern: '(curl|wget|fetch)\s+https?://'
+
+- id: npm.eval-call
+  severity: high
+  description: Package source contains eval() or new Function() — common in obfuscated malware
+  remediation: Manually review the suspect file. Consider replacing the dependency.
+  pattern: '\b(eval|new\s+Function)\s*\('
+
+- id: npm.base64-blob
+  severity: medium
+  description: Large base64 blob in installed package source (>500 chars on one line)
+  remediation: Obfuscated payloads often hide as base64. Inspect manually.
+  pattern: '["''][A-Za-z0-9+/]{500,}={0,2}["'']'
+
+- id: npm.typosquat
+  severity: high
+  description: Package name is a likely typosquat of a popular package (Levenshtein distance ≤ 2)
+  remediation: Verify the dependency was intentional. Compare against the legitimate package name.
+
+- id: npm.maintainer-change
+  severity: high
+  description: Package recently changed maintainers (last 30 days) — possible takeover
+  remediation: Pin to a known-good version. Verify the new maintainer is legitimate.
+
+- id: npm.known-malicious
+  severity: critical
+  description: Package matches a known-malicious entry in the GHSA / OSV "malware" feed
+  remediation: Remove the dependency immediately. Audit history of files modified during installation. Rotate any secrets the build process touched.
+
+- id: npm.vulnerable-dependency
+  severity: high
+  description: Package version is affected by one or more advisories in the intel cache
+  remediation: Upgrade to a fixed version listed in the advisory references.

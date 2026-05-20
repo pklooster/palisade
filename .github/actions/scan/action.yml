@@ -1,0 +1,95 @@
+name: "Palisade Security Scan"
+description: "Scan a repo or image with Palisade and upload SARIF to GitHub Code Scanning."
+author: "Palisade contributors"
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: "Path to scan (repo root or subdirectory)."
+    required: false
+    default: "."
+  image:
+    description: "Image reference to scan instead of a repo (mutually exclusive with `path`)."
+    required: false
+    default: ""
+  fail-on:
+    description: "Severity that causes the action to fail (none, low, medium, high, critical)."
+    required: false
+    default: "high"
+  severity-threshold:
+    description: "Minimum severity to include in output."
+    required: false
+    default: "low"
+  upload-sarif:
+    description: "Upload the SARIF report to GitHub Code Scanning."
+    required: false
+    default: "true"
+  intel-update:
+    description: "Refresh the intel cache before scanning."
+    required: false
+    default: "true"
+  config:
+    description: "Path to a palisade.yaml config file."
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Cache palisade intel
+      uses: actions/cache@v4
+      with:
+        path: ~/.palisade
+        key: palisade-intel-${{ github.run_id }}
+        restore-keys: |
+          palisade-intel-
+
+    - name: Install Palisade
+      shell: bash
+      run: |
+        pip install --upgrade pip
+        pip install palisade
+
+    - name: Update intel cache
+      if: inputs.intel-update == 'true'
+      shell: bash
+      run: palisade update-intel || true
+
+    - name: Run scan
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        set +e
+        ARGS=(--format sarif --output palisade.sarif --severity-threshold "${{ inputs.severity-threshold }}" --fail-on "${{ inputs.fail-on }}")
+        if [ -n "${{ inputs.config }}" ]; then
+          ARGS+=(--config "${{ inputs.config }}")
+        fi
+        if [ -n "${{ inputs.image }}" ]; then
+          palisade "${ARGS[@]}" scan image "${{ inputs.image }}"
+        else
+          palisade "${ARGS[@]}" scan repo "${{ inputs.path }}"
+        fi
+        echo "PALISADE_EXIT=$?" >> "$GITHUB_ENV"
+
+    - name: Upload SARIF
+      if: inputs.upload-sarif == 'true' && always()
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: palisade.sarif
+        category: palisade
+
+    - name: Propagate failure
+      shell: bash
+      run: |
+        if [ "${PALISADE_EXIT:-0}" != "0" ]; then
+          echo "Palisade exited with $PALISADE_EXIT — see SARIF report and the Security tab."
+          exit "$PALISADE_EXIT"
+        fi

@@ -1,0 +1,71 @@
+{
+  "id": "9f3a1c8c4e7e4c0b9b2c4f8e1a2b3c4d",
+  "started_at": "2026-05-20T14:00:00+00:00",
+  "finished_at": "2026-05-20T14:00:08+00:00",
+  "scanners_run": ["npm", "secrets", "dockerfile", "github"],
+  "targets": [{"kind": "repo", "path": "/home/user/projects/example"}],
+  "findings": [
+    {
+      "id": "1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e",
+      "rule_id": "npm.vulnerable-dependency",
+      "scanner": "npm",
+      "severity": "high",
+      "confidence": "high",
+      "title": "Prototype pollution in lodash (lodash@4.17.10)",
+      "description": "A specific function in lodash allows prototype pollution.",
+      "target": {
+        "kind": "package",
+        "ecosystem": "npm",
+        "name": "lodash",
+        "version": "4.17.10",
+        "lockfile": "package-lock.json"
+      },
+      "references": [
+        {"url": "https://github.com/advisories/GHSA-jf85-cpcp-j695", "source": "osv"}
+      ],
+      "remediation": "Upgrade to 4.17.12.",
+      "cwe": ["CWE-1321"],
+      "fingerprint": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+      "metadata": {"advisory_id": "GHSA-jf85-cpcp-j695", "kev": false}
+    },
+    {
+      "id": "2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f",
+      "rule_id": "secrets.github-pat",
+      "scanner": "secrets",
+      "severity": "critical",
+      "confidence": "high",
+      "title": "GitHub personal access token (classic or fine-grained)",
+      "description": "Detected github personal access token in config.env:3",
+      "target": {"kind": "file", "path": "config.env", "line": 3, "column": 14},
+      "evidence": ["GITHUB_TOKEN=ghp_****************************IJ"],
+      "remediation": "Revoke the token at https://github.com/settings/tokens immediately.",
+      "fingerprint": "b2c3d4e5f6a7b2c3d4e5f6a7b2c3d4e5"
+    },
+    {
+      "id": "3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a",
+      "rule_id": "dockerfile.user-root",
+      "scanner": "dockerfile",
+      "severity": "medium",
+      "confidence": "high",
+      "title": "Explicit USER root or USER 0",
+      "target": {"kind": "file", "path": "Dockerfile", "line": 12},
+      "evidence": ["USER root"],
+      "remediation": "Switch to a non-root user.",
+      "fingerprint": "c3d4e5f6a7b8c3d4e5f6a7b8c3d4e5f6"
+    },
+    {
+      "id": "4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b",
+      "rule_id": "github.unpinned-action",
+      "scanner": "github",
+      "severity": "medium",
+      "confidence": "high",
+      "title": "Unpinned GitHub Action: actions/checkout@v3",
+      "target": {"kind": "file", "path": ".github/workflows/ci.yml", "line": 14},
+      "evidence": ["- uses: actions/checkout@v3"],
+      "remediation": "Pin to a SHA: `uses: actions/checkout@<40-char-sha>  # v3`.",
+      "fingerprint": "d4e5f6a7b8c9d4e5f6a7b8c9d4e5f6a7"
+    }
+  ],
+  "errors": [],
+  "metadata": {}
+}

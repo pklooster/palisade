@@ -1,0 +1,22 @@
+# Palisade scans itself! This config tunes which paths are excluded from secret
+# detection so the fixture/test files (which deliberately contain example
+# secrets) don't trigger false positives.
+
+scanners:
+  enabled: [npm, secrets, dockerfile, image, github]
+  secrets:
+    exclude_paths:
+      - "tests/fixtures/**"   # intentional fixtures with example secrets
+      - "tests/test_secrets.py"  # asserts against example secret strings
+      - "docs/examples/**"
+      - "examples/**"
+
+intel:
+  feeds: [osv, ghsa, kev]
+  offline: false
+
+reporters:
+  format: text
+
+severity_threshold: low
+fail_on: high

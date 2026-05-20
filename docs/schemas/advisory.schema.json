@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://palisade-sec.org/schemas/v1/advisory.json",
+  "title": "Palisade Advisory",
+  "description": "Normalized vulnerability/malware advisory record. Sources (OSV, GHSA, NVD, KEV) are normalized into this canonical shape and stored in the local intel cache.",
+  "type": "object",
+  "required": ["id", "ecosystem", "package", "severity"],
+  "properties": {
+    "id": {"type": "string", "description": "Canonical id (typically the source's id, e.g. GHSA-xxxx, CVE-yyyy)."},
+    "aliases": {"type": "array", "items": {"type": "string"}},
+    "ecosystem": {"type": "string", "description": "OSV-style ecosystem name (npm, PyPI, Maven, Debian, Alpine, ...)."},
+    "package": {"type": "string"},
+    "summary": {"type": "string"},
+    "details": {"type": "string"},
+    "severity": {"enum": ["critical", "high", "medium", "low", "info"]},
+    "cvss": {
+      "type": ["object", "null"],
+      "properties": {
+        "version": {"type": "string"},
+        "vector": {"type": "string"},
+        "score": {"type": "number"}
+      }
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "introduced": {"type": ["string", "null"]},
+          "fixed": {"type": ["string", "null"]},
+          "last_affected": {"type": ["string", "null"]},
+          "limit": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "fixed_versions": {"type": "array", "items": {"type": "string"}},
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": {"type": "string", "format": "uri"},
+          "title": {"type": ["string", "null"]},
+          "source": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "published": {"type": ["string", "null"], "format": "date-time"},
+    "modified": {"type": ["string", "null"], "format": "date-time"},
+    "source": {"type": "string", "description": "Feed that produced this record (osv, ghsa, nvd, kev)."},
+    "exploitability": {
+      "type": "object",
+      "properties": {
+        "kev": {"type": "boolean"},
+        "epss": {"type": ["number", "null"]},
+        "has_public_exploit": {"type": "boolean"}
+      }
+    },
+    "cwe": {"type": "array", "items": {"type": "string"}},
+    "withdrawn": {"type": "boolean", "default": false}
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://palisade-sec.org/schemas/v1/finding.json",
+  "title": "Palisade Finding",
+  "description": "Canonical schema for a single security finding emitted by a Palisade scanner.",
+  "type": "object",
+  "required": ["id", "rule_id", "scanner", "severity", "title", "target"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "description": "Unique identifier for this finding instance."},
+    "rule_id": {"type": "string", "description": "Stable rule identifier, e.g. `secrets.aws-access-key`."},
+    "scanner": {"type": "string", "description": "Name of the scanner plugin that produced the finding."},
+    "severity": {"enum": ["critical", "high", "medium", "low", "info"]},
+    "confidence": {"enum": ["high", "medium", "low"], "default": "high"},
+    "title": {"type": "string"},
+    "description": {"type": "string"},
+    "target": {
+      "oneOf": [
+        {"$ref": "#/$defs/FileTarget"},
+        {"$ref": "#/$defs/PackageTarget"},
+        {"$ref": "#/$defs/ImageTarget"},
+        {"$ref": "#/$defs/GitHubTarget"},
+        {"$ref": "#/$defs/RepoTarget"}
+      ]
+    },
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": {"type": "string", "format": "uri"},
+          "title": {"type": "string"},
+          "source": {"type": "string"}
+        }
+      }
+    },
+    "remediation": {"type": "string"},
+    "exploitability": {
+      "type": "object",
+      "properties": {
+        "kev": {"type": "boolean"},
+        "epss": {"type": ["number", "null"]},
+        "has_public_exploit": {"type": "boolean"}
+      }
+    },
+    "cwe": {"type": "array", "items": {"type": "string"}},
+    "cvss": {
+      "type": ["object", "null"],
+      "properties": {
+        "version": {"type": "string"},
+        "vector": {"type": "string"},
+        "score": {"type": "number"}
+      }
+    },
+    "fingerprint": {"type": "string"},
+    "first_seen": {"type": "string", "format": "date-time"},
+    "metadata": {"type": "object"}
+  },
+  "$defs": {
+    "FileTarget": {
+      "type": "object",
+      "required": ["kind", "path"],
+      "properties": {
+        "kind": {"const": "file"},
+        "path": {"type": "string"},
+        "line": {"type": ["integer", "null"]},
+        "column": {"type": ["integer", "null"]}
+      }
+    },
+    "PackageTarget": {
+      "type": "object",
+      "required": ["kind", "ecosystem", "name"],
+      "properties": {
+        "kind": {"const": "package"},
+        "ecosystem": {"type": "string"},
+        "name": {"type": "string"},
+        "version": {"type": ["string", "null"]},
+        "lockfile": {"type": ["string", "null"]}
+      }
+    },
+    "ImageTarget": {
+      "type": "object",
+      "required": ["kind", "reference"],
+      "properties": {
+        "kind": {"const": "image"},
+        "reference": {"type": "string"},
+        "digest": {"type": ["string", "null"]},
+        "layer": {"type": ["string", "null"]},
+        "os_package": {"type": ["string", "null"]},
+        "os_package_version": {"type": ["string", "null"]}
+      }
+    },
+    "GitHubTarget": {
+      "type": "object",
+      "required": ["kind", "owner", "repo"],
+      "properties": {
+        "kind": {"const": "github"},
+        "owner": {"type": "string"},
+        "repo": {"type": "string"},
+        "path": {"type": ["string", "null"]},
+        "ref": {"type": ["string", "null"]}
+      }
+    },
+    "RepoTarget": {
+      "type": "object",
+      "required": ["kind", "path"],
+      "properties": {
+        "kind": {"const": "repo"},
+        "path": {"type": "string"}
+      }
+    }
+  }
+}

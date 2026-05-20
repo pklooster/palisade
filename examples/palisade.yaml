@@ -1,0 +1,66 @@
+# Palisade project configuration.
+# Drop this at the root of your repo as `palisade.yaml`.
+# See https://github.com/pklooster/palisade/blob/main/docs/architecture.md
+#
+# Precedence: CLI flags > env vars > this file > ~/.palisade/config.yaml > defaults.
+
+scanners:
+  enabled: [npm, secrets, dockerfile, image, github]
+  npm:
+    # Heuristic: warn when a package name is within this Levenshtein distance
+    # of a popular package. Lower = stricter typosquat detection.
+    typosquat_distance: 2
+    # Refuse to install if a postinstall script is declared. CI-friendly setting.
+    fail_on_postinstall: true
+  secrets:
+    # Glob patterns (matched relative to repo root) to skip.
+    exclude_paths:
+      - "docs/**"
+      - "tests/fixtures/**"
+      - "**/*.md"
+    # Path to an additional rule file with project-specific patterns.
+    extra_rules: null
+
+intel:
+  feeds: [osv, ghsa, kev]
+  cache_dir: ~/.palisade
+  # Refuse network access — useful in CI to ensure determinism.
+  offline: false
+  timeout_seconds: 30
+
+reporters:
+  # text | json | sarif | markdown
+  format: text
+  # When set, writes the report here instead of stdout.
+  output: null
+
+# Each notifier defaults to disabled. Enable explicitly and provide the URL.
+notifiers:
+  github_issue:
+    enabled: false
+    # Defaults to $GITHUB_REPOSITORY when running in a workflow.
+    repo: null
+    severity_threshold: high
+    labels: [security, palisade]
+  slack:
+    enabled: false
+    # Or set $PALISADE_SLACK_WEBHOOK in the environment.
+    webhook_url: null
+    severity_threshold: high
+  discord:
+    enabled: false
+    webhook_url: null
+    severity_threshold: high
+  webhook:
+    enabled: false
+    url: null
+    # Optional shared secret; receivers verify X-Palisade-Signature: sha256=<hex>.
+    secret: null
+    severity_threshold: high
+
+# Show only findings at this severity or higher (info, low, medium, high, critical).
+severity_threshold: low
+
+# Exit non-zero from `palisade scan ...` if any finding meets this severity.
+# Set to "none" to never fail; "high" is a sensible CI default.
+fail_on: high

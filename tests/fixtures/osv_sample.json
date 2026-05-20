@@ -1,0 +1,26 @@
+{
+  "id": "GHSA-fixture-0001",
+  "summary": "Prototype pollution in lodash",
+  "details": "A specific function in lodash allows prototype pollution.",
+  "aliases": ["CVE-2019-10744"],
+  "published": "2019-07-26T00:00:00Z",
+  "modified": "2024-01-01T00:00:00Z",
+  "affected": [
+    {
+      "package": {"ecosystem": "npm", "name": "lodash"},
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {"introduced": "0"},
+            {"fixed": "4.17.12"}
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    {"type": "ADVISORY", "url": "https://github.com/advisories/GHSA-jf85-cpcp-j695"}
+  ],
+  "database_specific": {"severity": "HIGH", "cwe_ids": ["CWE-1321"]}
+}

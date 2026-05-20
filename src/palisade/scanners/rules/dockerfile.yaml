@@ -1,0 +1,52 @@
+# Dockerfile static-analysis rules. Patterns are matched against individual
+# instruction lines (lowercased for keyword tests, raw for regex `pattern`).
+
+- id: dockerfile.no-user-set
+  severity: medium
+  description: Dockerfile never sets USER — container will run as root
+  remediation: Add `USER <non-root>` near the end of the build. Create a dedicated user with `RUN useradd -r appuser`.
+  references:
+    - https://docs.docker.com/develop/develop-images/dockerfile_best-practices/#user
+
+- id: dockerfile.user-root
+  severity: medium
+  description: Explicit USER root or USER 0
+  remediation: Switch to a non-root user. Root inside a container increases blast radius if the container escapes.
+  pattern: '^USER\s+(root|0)\s*$'
+
+- id: dockerfile.latest-tag
+  severity: medium
+  description: Base image uses :latest or has no tag/digest
+  remediation: Pin to a specific version (e.g., `python:3.12-slim`) or digest (`@sha256:...`) for reproducible builds.
+  # Matches `FROM image`, `FROM image:latest`, or `FROM image:tag` where image has no `:` and no `@sha256:`.
+  # Does NOT match `FROM image:1.2.3` or `FROM image@sha256:...`.
+  pattern: '^FROM\s+(?!--)(?:[^@\s]+:latest|[^:@\s]+)(?:\s+AS\s+\S+)?\s*$'
+
+- id: dockerfile.add-from-http
+  severity: high
+  description: ADD or COPY fetches a remote URL
+  remediation: Use COPY with a vendored file, or RUN curl with an explicit checksum verification. ADD from URL is a supply-chain risk.
+  pattern: '^(ADD|COPY)\s+https?://'
+
+- id: dockerfile.secret-in-env
+  severity: high
+  description: ENV declares a likely secret
+  remediation: Use build-time secrets (`RUN --mount=type=secret`) or runtime injection. Never bake secrets into image layers.
+  pattern: '^ENV\s+.*?(PASSWORD|SECRET|TOKEN|API_KEY|PRIVATE_KEY)\s*='
+
+- id: dockerfile.unpinned-apt
+  severity: low
+  description: apt-get install without version pinning or --no-install-recommends
+  remediation: Pin package versions (`package=1.2.3`) and use `--no-install-recommends` to minimize attack surface.
+  pattern: 'apt-get\s+install(?!.*--no-install-recommends)'
+
+- id: dockerfile.missing-healthcheck
+  severity: info
+  description: Dockerfile has no HEALTHCHECK instruction
+  remediation: Add a HEALTHCHECK so orchestrators can detect failed containers.
+
+- id: dockerfile.curl-pipe-sh
+  severity: high
+  description: RUN curl ... | sh (or | bash) — fetches and executes remote script
+  remediation: Pin to a hash. Fetch, verify the checksum, then execute. Never trust an unauthenticated network fetch.
+  pattern: '(curl|wget)[^|]+\|\s*(sh|bash)\b'
